@@ -1,0 +1,23 @@
+# Python venv and direnv (per ~/.claude/CLAUDE.md conventions)
+.venv/
+.venv-sandbox/
+.envrc
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build artifacts and scratch
+build/
+dist/
+*.tmp
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

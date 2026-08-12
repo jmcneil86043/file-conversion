@@ -181,6 +181,31 @@ def test_md_to_docx_creates_file(tmp_path: Path) -> None:
     assert out.stat().st_size > 0
 
 
+@pytest.mark.skipif(not PANDOC_AVAILABLE, reason="pandoc not on PATH")
+def test_md_to_docx_landscape_sets_page_dimensions(tmp_path: Path) -> None:
+    """``landscape=True`` sets page_width=11", page_height=8.5",
+    orientation=LANDSCAPE on every section. Portrait mode leaves whatever
+    pandoc emits untouched."""
+    from docx import Document
+    from docx.enum.section import WD_ORIENT
+    from docx.shared import Inches
+
+    md = tmp_path / "wide.md"
+    md.write_text("# Wide doc\n\nBody.\n", encoding="utf-8")
+
+    out = md_to_docx(md, tmp_path / "landscape.docx", landscape=True)
+    section = Document(str(out)).sections[0]
+    assert section.page_width == Inches(11)
+    assert section.page_height == Inches(8.5)
+    assert section.orientation == WD_ORIENT.LANDSCAPE
+
+    # Without the flag, pandoc's page setup is left alone — it emits no
+    # explicit page size, so Word applies its own default (portrait).
+    portrait = md_to_docx(md, tmp_path / "portrait.docx")
+    p_section = Document(str(portrait)).sections[0]
+    assert p_section.orientation != WD_ORIENT.LANDSCAPE
+
+
 def test_md_to_docx_missing_pandoc_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("shutil.which", lambda _name: None)
     md = tmp_path / "in.md"

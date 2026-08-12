@@ -12,6 +12,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from docx import Document
+from docx.document import Document as DocxDocument
+from docx.enum.section import WD_ORIENT
+from docx.shared import Inches
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
@@ -134,8 +138,20 @@ def _ensure_pandoc() -> str:
     return path
 
 
-def md_to_docx(md_path: str | Path, docx_path: str | Path) -> Path:
+def _apply_landscape(doc: DocxDocument) -> None:
+    """Flip every section to landscape Letter (11" × 8.5")."""
+    for section in doc.sections:
+        section.orientation = WD_ORIENT.LANDSCAPE
+        section.page_width = Inches(11)
+        section.page_height = Inches(8.5)
+
+
+def md_to_docx(md_path: str | Path, docx_path: str | Path, landscape: bool = False) -> Path:
     """Convert Markdown to Word via pandoc.
+
+    When ``landscape`` is True, the output is reopened after conversion and
+    every section is set to Letter landscape (11" × 8.5"); useful for wide
+    tables. Otherwise pandoc's page setup is left untouched.
 
     Raises ``PandocMissing`` if pandoc is not installed on PATH.
     """
@@ -148,4 +164,10 @@ def md_to_docx(md_path: str | Path, docx_path: str | Path) -> Path:
         [pandoc, "--from=markdown", "--to=docx", "-o", str(docx_path), str(md_path)],
         check=True,
     )
+
+    if landscape:
+        doc = Document(str(docx_path))
+        _apply_landscape(doc)
+        doc.save(str(docx_path))
+
     return docx_path.resolve()

@@ -23,14 +23,13 @@ from typing import Any, Iterable, Sequence
 import frontmatter
 from docx import Document
 from docx.document import Document as DocxDocument
-from docx.enum.section import WD_ORIENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 from docx.shared import Inches
 
 from .core import _ensure_pandoc  # noqa: F401  (ensures import path stays alive)
-from .core import md_to_docx
+from .core import _apply_landscape, md_to_docx
 
 
 # ---- Frontmatter parsing -------------------------------------------------
@@ -111,14 +110,6 @@ def _build_prefix_markdown(
 
 
 # ---- Page setup ---------------------------------------------------------
-
-
-def _apply_landscape(doc: DocxDocument) -> None:
-    """Flip every section to landscape Letter (11" × 8.5")."""
-    for section in doc.sections:
-        section.orientation = WD_ORIENT.LANDSCAPE
-        section.page_width = Inches(11)
-        section.page_height = Inches(8.5)
 
 
 def _set_footer(doc: DocxDocument, title: str, version: str) -> None:

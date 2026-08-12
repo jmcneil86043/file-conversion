@@ -42,8 +42,8 @@ file-conversion COMMAND [ARGS]...
 Commands:
   csv-to-xlsx   CSV_PATH XLSX_PATH [--sheet-name NAME]
   xlsx-to-csvs  XLSX_PATH OUTPUT_DIR
-  md-to-docx    MD_PATH DOCX_PATH
-  md-to-docx-gxp MD_PATH DOCX_PATH [--title TEXT] [--version TEXT]
+  md-to-docx    MD_PATH DOCX_PATH [--landscape]
+  md-to-docx-gxp MD_PATH DOCX_PATH [--title TEXT] [--version TEXT] [--landscape]
 ```
 
 `md-to-docx-gxp` reads optional YAML frontmatter from the markdown to populate
@@ -51,10 +51,22 @@ the version table and definitions table. CLI flags `--title` and `--version`
 override frontmatter when provided. See `requirements/requirements.md` for the
 frontmatter schema.
 
+`--landscape` sets Letter landscape page orientation (11" × 8.5") on both
+markdown → Word commands — useful for documents with wide tables. Without it,
+pandoc's page setup is left untouched and Word applies its default portrait
+page.
+
+```bash
+.venv/bin/file-conversion md-to-docx wide-tables.md wide-tables.docx --landscape
+.venv/bin/file-conversion md-to-docx-gxp sop.md sop.docx --landscape
+```
+
 ## MCP server
 
 `python -m file_conversion.mcp_server` exposes the same four conversions as MCP
 tools over stdio. Add it to your Claude Desktop config as a regular MCP server.
+Both markdown → Word tools take a `landscape: bool = False` argument matching
+the CLI flag.
 
 ## Contributing
 

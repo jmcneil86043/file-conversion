@@ -29,10 +29,13 @@ def xlsx_to_csvs_tool(xlsx_path: str, output_dir: str) -> str:
 
 
 @mcp.tool()
-def md_to_docx_tool(md_path: str, docx_path: str) -> str:
-    """Convert Markdown to Word via pandoc. Returns the absolute output path. Requires pandoc on PATH."""
+def md_to_docx_tool(md_path: str, docx_path: str, landscape: bool = False) -> str:
+    """Convert Markdown to Word via pandoc. Returns the absolute output path. Requires pandoc on PATH.
+
+    Set landscape=True for Letter landscape orientation (useful for wide tables).
+    """
     try:
-        out = md_to_docx(md_path, docx_path)
+        out = md_to_docx(md_path, docx_path, landscape=landscape)
     except PandocMissing as exc:
         raise RuntimeError(str(exc)) from exc
     return str(out)

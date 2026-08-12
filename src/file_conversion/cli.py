@@ -43,10 +43,11 @@ def xlsx_to_csvs_cmd(xlsx_path: str, output_dir: str) -> None:
 @cli.command("md-to-docx")
 @click.argument("md_path", type=click.Path(exists=True, dir_okay=False))
 @click.argument("docx_path", type=click.Path(dir_okay=False))
-def md_to_docx_cmd(md_path: str, docx_path: str) -> None:
+@click.option("--landscape", is_flag=True, default=False, help="Use landscape page orientation (Letter 11x8.5).")
+def md_to_docx_cmd(md_path: str, docx_path: str, landscape: bool) -> None:
     """Convert Markdown to Word via pandoc."""
     try:
-        out = md_to_docx(md_path, docx_path)
+        out = md_to_docx(md_path, docx_path, landscape=landscape)
     except PandocMissing as exc:
         _fail(str(exc))
         return

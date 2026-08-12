@@ -20,8 +20,8 @@ Each tool wraps the corresponding library function. Inputs are absolute file pat
 
 - `csv_to_xlsx(csv_path: str, xlsx_path: str, sheet_name: str = "Sheet1") -> str`
 - `xlsx_to_csvs(xlsx_path: str, output_dir: str) -> str` — returns JSON array of written paths
-- `md_to_docx(md_path: str, docx_path: str) -> str`
-- `md_to_docx_gxp(md_path: str, docx_path: str, title: str | None = None, version: str | None = None) -> str`
+- `md_to_docx(md_path: str, docx_path: str, landscape: bool = False) -> str`
+- `md_to_docx_gxp(md_path: str, docx_path: str, title: str | None = None, version: str | None = None, landscape: bool = False) -> str`
 
 ## Failure modes
 

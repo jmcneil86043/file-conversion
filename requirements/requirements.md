@@ -52,17 +52,21 @@ One CSV → one-sheet `.xlsx`. Header row is bolded. Column widths auto-sized fr
 
 One `.xlsx` → one CSV per sheet, written into `output_dir`. Output filenames are derived from sheet names, sanitised (`/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|`, control chars → `_`) and suffixed with `.csv`. If the output directory already contains a target filename, overwrite — the call is idempotent. Returns the list of written paths.
 
-### `md_to_docx(md_path, docx_path)`
+### `md_to_docx(md_path, docx_path, landscape=False)`
 
 Plain Markdown → Word. Implementation: `subprocess.run(['pandoc', md_path, '-o', docx_path])`. Pandoc handles headings, paragraphs, lists, tables, code blocks, blockquotes, inline emphasis, and links. If pandoc is missing, raise `PandocMissing` with a clear remediation message.
 
-### `md_to_docx_gxp(md_path, docx_path, title=None, version=None)`
+With `landscape=True`, the converted file is reopened and every section set to Letter landscape (11" × 8.5"). With `landscape=False` pandoc's page setup is left untouched.
+
+### `md_to_docx_gxp(md_path, docx_path, title=None, version=None, landscape=False)`
 
 GxP-formatted Markdown → Word. Same pandoc conversion of the body, plus:
 
 1. **Version table** prepended to the body, with columns `Version`, `Date`, `Author`, `Description`. Rows populated from frontmatter `versions:` (a list of dicts with those keys) or one empty placeholder row if absent.
 2. **Definitions table** after the version table, with columns `Term`, `Definition`. Rows populated from frontmatter `definitions:` (a list of `{term, definition}` dicts) or one empty placeholder row.
 3. **Footer** on every page: `<title> — v<version>` left-aligned, page number right-aligned. `title` and `version` come from frontmatter (`title:`, `version:`) and can be overridden via function arguments / CLI flags.
+
+`landscape` behaves as it does for `md_to_docx`, and is applied before the footer so the footer's right tab stop matches the wider page.
 
 #### Frontmatter schema
 
@@ -93,8 +97,8 @@ file-conversion COMMAND [ARGS]...
 Commands:
   csv-to-xlsx     CSV_PATH XLSX_PATH [--sheet-name NAME]
   xlsx-to-csvs    XLSX_PATH OUTPUT_DIR
-  md-to-docx      MD_PATH DOCX_PATH
-  md-to-docx-gxp  MD_PATH DOCX_PATH [--title TEXT] [--version TEXT]
+  md-to-docx      MD_PATH DOCX_PATH [--landscape]
+  md-to-docx-gxp  MD_PATH DOCX_PATH [--title TEXT] [--version TEXT] [--landscape]
 ```
 
 Each subcommand prints the resulting absolute path (or paths) to stdout on success, and exits non-zero with a JSON error object on stderr on failure.

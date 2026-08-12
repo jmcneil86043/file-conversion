@@ -5,13 +5,13 @@ from __future__ import annotations
 import json
 import sys
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .core import PandocMissing, csv_to_xlsx, md_to_docx, xlsx_to_csvs
 from .gxp import md_to_docx_gxp
 
 
-mcp = FastMCP("file-conversion")
+mcp = MCPServer("file-conversion")
 
 
 @mcp.tool()

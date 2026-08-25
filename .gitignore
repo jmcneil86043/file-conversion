@@ -21,3 +21,7 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+
+# Private StepRunner working material — must never reach the public repo
+decisions/
+publish-file-conversion-as-a-public-apache-2/
